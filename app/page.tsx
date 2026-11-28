@@ -1,30 +1,29 @@
-import AppShell from "./components/AppShell";
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
 
-const posts = [
-  { id: 1, name: "Sample Student", time: "2 hours ago", text: "First test post on SSTM Network!" },
-  { id: 2, name: "Another Student", time: "Yesterday", text: "Anyone going to the footy on Saturday?" },
-];
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
 
-export default function Home() {
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "SSTM Network",
+  description: "A private social network for St Martins students",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <AppShell>
-      <div className="flex flex-col gap-4">
-        <div className="card">
-          <textarea
-            className="input min-h-24 py-2"
-            placeholder="What's on your mind?"
-          />
-          <button className="btn btn-primary mt-2">Post</button>
-        </div>
-
-        {posts.map((post) => (
-          <article key={post.id} className="card">
-            <p className="font-bold">{post.name}</p>
-            <p className="mb-2 text-sm text-muted">{post.time}</p>
-            <p>{post.text}</p>
-          </article>
-        ))}
-      </div>
-    </AppShell>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">{children}</body>
+    </html>
   );
 }
