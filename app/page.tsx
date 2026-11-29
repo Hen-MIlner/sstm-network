@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import AppShell from "./components/AppShell";
 import { createClient } from "../src/lib/supabase/server";
@@ -18,7 +19,17 @@ const posts = [
   },
 ];
 
-export default async function Home() {
+function Loading() {
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-10">
+      <p className="text-center text-sm text-muted">
+        Loading STM Network...
+      </p>
+    </main>
+  );
+}
+
+async function AuthenticatedHome() {
   const supabase = await createClient();
 
   const {
@@ -26,7 +37,6 @@ export default async function Home() {
     error,
   } = await supabase.auth.getUser();
 
-  // Require a logged-in account with a confirmed email.
   if (error || !user || !user.email_confirmed_at) {
     redirect("/login");
   }
@@ -55,5 +65,13 @@ export default async function Home() {
         ))}
       </div>
     </AppShell>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <AuthenticatedHome />
+    </Suspense>
   );
 }
