@@ -1,10 +1,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "../../src/lib/supabase";
+
+const REDIRECT_URL =
+  "https://sstm-network.vercel.app/auth/callback";
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("");
@@ -12,10 +15,25 @@ export default function SignUpPage() {
   const [inviteCode, setInviteCode] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+
+    const timer = setTimeout(() => {
+      setResendCooldown((current) => Math.max(0, current - 1));
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setMessage("");
+
+    const cleanEmail = email.trim().toLowerCase();
 
     if (password.length < 8) {
       setMessage("Your password needs at least 8 characters.");
@@ -28,11 +46,10 @@ export default function SignUpPage() {
       const supabase = createClient();
 
       const { error } = await supabase.auth.signUp({
-        email: email.trim().toLowerCase(),
+        email: cleanEmail,
         password,
         options: {
-          emailRedirectTo:
-            "https://sstm-network.vercel.app/auth/callback",
+          emailRedirectTo: REDIRECT_URL,
           data: {
             invite_code: inviteCode.trim(),
           },
@@ -48,15 +65,92 @@ export default function SignUpPage() {
           setMessage(error.message);
         }
       } else {
-        setMessage(
-          "Account created! Check your email and click the confirmation link to finish signing up."
-        );
+        setConfirmationEmail(cleanEmail);
+        setResendCooldown(30);
       }
     } catch {
       setMessage("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleResend() {
+    if (!confirmationEmail || resendCooldown > 0 || resending) return;
+
+    setResending(true);
+    setMessage("");
+
+    try {
+      const supabase = createClient();
+
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: confirmationEmail,
+        options: {
+          emailRedirectTo: REDIRECT_URL,
+        },
+      });
+
+      if (error) {
+        setMessage(error.message);
+      } else {
+        setMessage("A new confirmation email has been sent.");
+        setResendCooldown(30);
+      }
+    } catch {
+      setMessage("Unable to resend the email. Please try again.");
+    } finally {
+      setResending(false);
+    }
+  }
+
+  if (confirmationEmail) {
+    return (
+      <main className="mx-auto w-full max-w-md px-4 py-10">
+        <div className="card text-center">
+          <h1 className="mb-4 text-2xl font-bold">
+            Check your email
+          </h1>
+
+          <p className="mb-3 text-sm">
+            We've sent a confirmation email to:
+          </p>
+
+          <p className="mb-4 font-semibold break-all">
+            {confirmationEmail}
+          </p>
+
+          <p className="mb-5 text-sm text-muted">
+            Open the email and click the confirmation link to
+            activate your STM Network account.
+          </p>
+
+          <button
+            className="btn btn-primary w-full"
+            onClick={handleResend}
+            disabled={resending || resendCooldown > 0}
+          >
+            {resending
+              ? "Sending..."
+              : resendCooldown > 0
+                ? `Resend available in ${resendCooldown}s`
+                : "Resend confirmation email"}
+          </button>
+
+          {message && (
+            <p className="mt-3 text-sm" role="status">
+              {message}
+            </p>
+          )}
+
+          <p className="mt-5 text-sm text-muted">
+            Already confirmed?{" "}
+            <Link href="/login">Log in</Link>
+          </p>
+        </div>
+      </main>
+    );
   }
 
   return (
