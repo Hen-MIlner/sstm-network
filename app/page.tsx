@@ -1,11 +1,33 @@
+
+import { redirect } from "next/navigation";
 import AppShell from "./components/AppShell";
+import { createClient } from "../src/lib/supabase/server";
 
 const posts = [
-  { id: 1, name: "Sample Student", time: "2 hours ago", text: "First test post on SSTM Network!" },
-  { id: 2, name: "Another Student", time: "Yesterday", text: "Anyone going to the footy on Saturday?" },
+  {
+    id: 1,
+    name: "Sample Student",
+    time: "2 hours ago",
+    text: "First test post on SSTM Network!",
+  },
+  {
+    id: 2,
+    name: "Another Student",
+    time: "Yesterday",
+    text: "Anyone going to the footy on Saturday?",
+  },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  // Require a valid, email-confirmed account.
+  if (error || !user || !user.email_confirmed_at) {
+    redirect("/login");
+  }
+
   return (
     <AppShell>
       <div className="flex flex-col gap-4">
