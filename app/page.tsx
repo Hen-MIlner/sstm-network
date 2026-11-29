@@ -1,14 +1,29 @@
 import AppShell from "./components/AppShell";
 
+const posts = [
+  { id: 1, name: "Sample Student", time: "2 hours ago", text: "First test post on SSTM Network!" },
+  { id: 2, name: "Another Student", time: "Yesterday", text: "Anyone going to the footy on Saturday?" },
+];
+
 export default function Home() {
   return (
     <AppShell>
-      <div className="card">
-        <textarea
-          className="input min-h-24 py-2"
-          placeholder="What's on your mind?"
-        />
-        <button className="btn btn-primary mt-2">Post</button>
+      <div className="flex flex-col gap-4">
+        <div className="card">
+          <textarea
+            className="input min-h-24 py-2"
+            placeholder="What's on your mind?"
+          />
+          <button className="btn btn-primary mt-2">Post</button>
+        </div>
+
+        {posts.map((post) => (
+          <article key={post.id} className="card">
+            <p className="font-bold">{post.name}</p>
+            <p className="mb-2 text-sm text-muted">{post.time}</p>
+            <p>{post.text}</p>
+          </article>
+        ))}
       </div>
     </AppShell>
   );
