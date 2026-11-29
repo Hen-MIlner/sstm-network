@@ -3,19 +3,11 @@ import { redirect } from "next/navigation";
 import AppShell from "./components/AppShell";
 import { createClient } from "../src/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 const posts = [
-  {
-    id: 1,
-    name: "Sample Student",
-    time: "2 hours ago",
-    text: "First test post on SSTM Network!",
-  },
-  {
-    id: 2,
-    name: "Another Student",
-    time: "Yesterday",
-    text: "Anyone going to the footy on Saturday?",
-  },
+  { id: 1, name: "Sample Student", time: "2 hours ago", text: "First test post on SSTM Network!" },
+  { id: 2, name: "Another Student", time: "Yesterday", text: "Anyone going to the footy on Saturday?" },
 ];
 
 export default async function Home() {
@@ -23,7 +15,6 @@ export default async function Home() {
 
   const { data: { user }, error } = await supabase.auth.getUser();
 
-  // Require a valid, email-confirmed account.
   if (error || !user || !user.email_confirmed_at) {
     redirect("/login");
   }
@@ -32,10 +23,7 @@ export default async function Home() {
     <AppShell>
       <div className="flex flex-col gap-4">
         <div className="card">
-          <textarea
-            className="input min-h-24 py-2"
-            placeholder="What's on your mind?"
-          />
+          <textarea className="input min-h-24 py-2" placeholder="What's on your mind?" />
           <button className="btn btn-primary mt-2">Post</button>
         </div>
 
