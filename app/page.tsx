@@ -16,7 +16,7 @@ async function HomeRedirect() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name") // change if your column is named differently
+    .select("display_name")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -35,9 +35,4 @@ export default function Home() {
       <HomeRedirect />
     </Suspense>
   );
-}
-    .eq("id", user.id)
-    .maybeSingle();
-
-  redirect(profile?.display_name ? "/feed" : "/profile");
 }
