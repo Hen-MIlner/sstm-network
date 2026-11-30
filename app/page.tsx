@@ -21,6 +21,8 @@ async function HomeRedirect() {
     .maybeSingle();
 
   redirect(profile?.display_name ? "/feed" : "/profile");
+
+  return null;
 }
 
 export default function Home() {
