@@ -6,8 +6,27 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "../../src/lib/supabase";
 
-const REDIRECT_URL =
-  "https://sstm-network.vercel.app/auth/callback";
+// Confirmation links return to whichever site the student signed up on
+// (production, a Vercel preview, or localhost). Supabase only honours
+// addresses on its Redirect URLs allow-list and otherwise falls back to
+// the Site URL, so an unlisted address cannot be abused.
+function getRedirectUrl() {
+  return `${window.location.origin}/auth/callback`;
+}
+
+// Turns raw Supabase error text into short messages that do not leak
+// internal details.
+function friendlyAuthError(error: { message: string; status?: number }) {
+  const text = error.message.toLowerCase();
+
+  if (error.status === 429 || text.includes("rate limit")) {
+    return "Too many attempts. Please wait a few minutes and try again.";
+  }
+  if (text.includes("password")) {
+    return "Please choose a stronger password (at least 8 characters).";
+  }
+  return "We couldn't complete that. Please check your details and try again.";
+}
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("");
@@ -49,7 +68,7 @@ export default function SignUpPage() {
         email: cleanEmail,
         password,
         options: {
-          emailRedirectTo: REDIRECT_URL,
+          emailRedirectTo: getRedirectUrl(),
           data: {
             invite_code: inviteCode.trim(),
           },
@@ -62,7 +81,7 @@ export default function SignUpPage() {
             "That invite code isn't valid, or it has already been used."
           );
         } else {
-          setMessage(error.message);
+          setMessage(friendlyAuthError(error));
         }
       } else {
         setConfirmationEmail(cleanEmail);
@@ -88,12 +107,12 @@ export default function SignUpPage() {
         type: "signup",
         email: confirmationEmail,
         options: {
-          emailRedirectTo: REDIRECT_URL,
+          emailRedirectTo: getRedirectUrl(),
         },
       });
 
       if (error) {
-        setMessage(error.message);
+        setMessage(friendlyAuthError(error));
       } else {
         setMessage("A new confirmation email has been sent.");
         setResendCooldown(30);
