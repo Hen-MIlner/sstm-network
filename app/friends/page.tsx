@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import AppShell from '../components/AppShell';
 import { createClient } from '../../src/lib/supabase/server';
 import { acceptRequest, removeFriendship, sendRequest } from './actions';
+import { blockUser } from '../settings/actions';
 
 type Person = { id: string; username: string | null; display_name: string | null };
 type Friendship = { id: string; requester_id: string; addressee_id: string; status: string };
@@ -121,6 +122,7 @@ async function AuthenticatedFriends({ searchParams }: { searchParams: Promise<{ 
             <PersonRow key={f.id} person={people.get(otherId(f))}>
               <IdButton action={acceptRequest} field='friendshipId' value={f.id} label='Accept' primary />
               <IdButton action={removeFriendship} field='friendshipId' value={f.id} label='Decline' />
+              <IdButton action={blockUser} field='userId' value={otherId(f)} label='Block' />
             </PersonRow>
           ))}
         </Section>
@@ -130,6 +132,7 @@ async function AuthenticatedFriends({ searchParams }: { searchParams: Promise<{ 
           {friends.map((f) => (
             <PersonRow key={f.id} person={people.get(otherId(f))}>
               <IdButton action={removeFriendship} field='friendshipId' value={f.id} label='Remove' />
+              <IdButton action={blockUser} field='userId' value={otherId(f)} label='Block' />
             </PersonRow>
           ))}
         </Section>

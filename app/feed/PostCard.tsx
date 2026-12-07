@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { addComment, deletePost, toggleLike } from './actions';
 
 export type Post = { id: string; author_id: string; body: string; created_at: string };
@@ -43,6 +44,11 @@ export default function PostCard({ post, authorName, likeCount, liked, comments,
             <input type='hidden' name='postId' value={post.id} />
             <button type='submit' className='text-sm text-muted'>Delete</button>
           </form>
+        )}
+        {!isOwn && (
+          <Link href={'/settings?reportType=post&reportId=' + post.id + '#report'} className='text-sm text-muted'>
+            Report
+          </Link>
         )}
       </div>
       <p className='whitespace-pre-wrap break-words'>{post.body}</p>
