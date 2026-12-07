@@ -81,6 +81,7 @@ async function AuthenticatedFeed() {
                 comments={comments.filter((c) => c.post_id === post.id)}
                 names={names}
                 isOwn={post.author_id === user.id}
+                userId={user.id}
               />
             );
           })

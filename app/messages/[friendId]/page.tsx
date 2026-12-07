@@ -99,7 +99,15 @@ async function AuthenticatedThread({ params }: { params: Promise<{ friendId: str
                 >
                   {m.body}
                 </p>
-                <span className='text-xs text-muted'>{timeAgo(m.created_at)}</span>
+                <span className='text-xs text-muted'>
+                  {timeAgo(m.created_at)}
+                  {!mine && (
+                    <>
+                      {' '}
+                      <Link href={'/settings?reportType=message&reportId=' + m.id + '#report'}>Report</Link>
+                    </>
+                  )}
+                </span>
               </div>
             );
           })}

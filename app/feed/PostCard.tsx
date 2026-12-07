@@ -29,9 +29,10 @@ type Props = {
   comments: FeedComment[];
   names: Map<string, string>;
   isOwn: boolean;
+  userId: string;
 };
 
-export default function PostCard({ post, authorName, likeCount, liked, comments, names, isOwn }: Props) {
+export default function PostCard({ post, authorName, likeCount, liked, comments, names, isOwn, userId }: Props) {
   return (
     <article className='card'>
       <div className='flex items-start justify-between gap-2'>
@@ -63,6 +64,11 @@ export default function PostCard({ post, authorName, likeCount, liked, comments,
         {comments.map((c) => (
           <div key={c.id} className='text-sm'>
             <span className='font-bold'>{names.get(c.author_id) ?? 'Student'}</span> {c.body}
+            {c.author_id !== userId && (
+              <Link href={'/settings?reportType=comment&reportId=' + c.id + '#report'} className='ml-2 text-xs text-muted'>
+                Report
+              </Link>
+            )}
           </div>
         ))}
         <form action={addComment} className='flex gap-2'>
